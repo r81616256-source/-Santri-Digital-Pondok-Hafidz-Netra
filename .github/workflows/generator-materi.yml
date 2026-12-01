@@ -1,0 +1,35 @@
+name: Generator Materi Audio Pondok Hafidz Netra
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-audio-materi:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install edge-tts
+        run: pip install edge-tts
+
+      - name: Generate & Download Audio Materi v8.0
+        run: python3 scripts/generate_materi.py
+
+      - name: Publish to GitHub Release materi-latest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view materi-latest >/dev/null 2>&1; then
+            gh release upload materi-latest dist_materi/*.mp3 --clobber
+          else
+            gh release create materi-latest dist_materi/*.mp3 --title "Materi Audio Pondok Hafidz Netra v8.0" --notes "Paket audio manusia asli Hisnul Muslim, 28 Hijaiyah, dan narator studio."
+          fi
